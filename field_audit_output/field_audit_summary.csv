@@ -1,0 +1,5 @@
+﻿logical_field,expected_name,overall_status,unique_field_ids,unique_id_count,field_types,lists_found,lists_missing,total_lists,duplicate_name_rows,type_mismatch_rows,loose_match_rows,access_error_rows
+rca,RCA,DUPLICATE_NAMES,"02a612de-6ea4-4635-b778-607908396889, ae3c7beb-b9db-4236-a8eb-2334562eb89c",2,text,116,0,116,2,0,0,0
+ca,CA,DUPLICATE_NAMES,"41fbd0c8-6efa-41c1-acde-c3dd3cdb1498, e96194a5-549d-4c8a-b0e0-44fc53d3fc88",2,text,116,0,116,2,0,0,0
+pa,PA,CONSISTENT,2629e4a5-26b4-422b-84e4-40aaf111edaf,1,text,116,0,116,0,0,0,0
+issue_type,Issue Type - Web,PARTIAL,76fbcbde-d674-45ec-9ac8-b97909995ea9,1,drop_down,104,12,116,0,0,0,0

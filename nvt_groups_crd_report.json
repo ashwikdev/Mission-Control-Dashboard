@@ -1,0 +1,174 @@
+{
+  "schema_version": "2.0",
+  "source": {
+    "system": "clickup",
+    "api_version": "v2",
+    "space_id": "90161216234",
+    "space_name": "NVT Groups"
+  },
+  "generated_at": "2026-07-14T12:44:14.801712+05:30",
+  "sync": {
+    "status": "success",
+    "started_at": "2026-07-14T12:41:05.151774+05:30",
+    "completed_at": "2026-07-14T12:44:14.801712+05:30",
+    "duration_seconds": 189.65,
+    "lists_scanned": 66,
+    "task_occurrences_scanned": 6941,
+    "unique_tasks_scanned": 6941,
+    "duplicates_removed": 0
+  },
+  "filter_definition": {
+    "component_field": "Component",
+    "component_value": "Customer - Reported Defects",
+    "environment_field": "Issue Type - Web",
+    "production_values": [
+      "external bug - prod",
+      "prod",
+      "production"
+    ],
+    "uat_values": [
+      "external bug - uat",
+      "uat"
+    ]
+  },
+  "output_fields": [
+    "task_id",
+    "custom_id",
+    "title",
+    "url",
+    "environment",
+    "status",
+    "status_meta",
+    "date_created_utc",
+    "date_updated_utc",
+    "date_closed_utc",
+    "is_subtask",
+    "parent_task_id",
+    "location",
+    "home_list",
+    "seen_in_lists",
+    "rca",
+    "ca",
+    "pa"
+  ],
+  "reporting_policy": {
+    "timezone": "Asia/Kolkata",
+    "week_definition": "Monday-Sunday",
+    "date_basis": "date_created_utc",
+    "week_end": "exclusive_next_monday",
+    "include_closed": true,
+    "store_subtasks": true,
+    "include_subtasks_in_default_kpis": false,
+    "deduplicate_by": "task_id",
+    "missing_definition": "null_empty_or_whitespace"
+  },
+  "scope": {
+    "folders": "all",
+    "lists": "all",
+    "archived_lists": false,
+    "include_closed": true,
+    "include_subtasks": true
+  },
+  "summary": {
+    "production": 0,
+    "uat": 0,
+    "unknown": 0,
+    "total": 0
+  },
+  "metrics": {
+    "production": {
+      "count": 0,
+      "rca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "ca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "pa": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "all_three_present": 0
+    },
+    "uat": {
+      "count": 0,
+      "rca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "ca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "pa": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "all_three_present": 0
+    },
+    "unknown": {
+      "count": 0,
+      "rca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "ca": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "pa": {
+        "present": 0,
+        "missing": 0,
+        "total": 0,
+        "completion_percent": 0.0
+      },
+      "all_three_present": 0
+    }
+  },
+  "catalogs": {
+    "statuses": [],
+    "environments": [
+      "production",
+      "uat",
+      "unknown"
+    ],
+    "locations": []
+  },
+  "diagnostics": {
+    "warnings": [
+      "Environment is unknown when the configured environment field is absent or unmatched."
+    ],
+    "unknown_environment_count": 0,
+    "subtask_count": 0,
+    "missing_custom_id_count": 0
+  },
+  "space": {
+    "id": "90161216234",
+    "name": "NVT Groups"
+  },
+  "web_issue_filter": {
+    "field": "Component",
+    "value": "Customer - Reported Defects"
+  },
+  "lists_scanned": 66,
+  "total_web_issues": 0,
+  "issues": []
+}

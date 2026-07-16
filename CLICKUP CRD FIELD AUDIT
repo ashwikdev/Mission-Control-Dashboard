@@ -1,0 +1,19 @@
+CLICKUP CRD FIELD AUDIT
+================================================================================
+Lists audited     : 116
+API GET requests  : 131
+Hierarchy errors  : 0
+
+Custom Fields
+| Field            | Status          |   Unique IDs | List coverage   | Types     |
+|------------------|-----------------|--------------|-----------------|-----------|
+| RCA              | DUPLICATE_NAMES |            2 | 116/116         | text      |
+| CA               | DUPLICATE_NAMES |            2 | 116/116         | text      |
+| PA               | CONSISTENT      |            1 | 116/116         | text      |
+| Issue Type - Web | PARTIAL         |            1 | 104/116         | drop_down |
+
+Issue Type Dropdown Options
+| Option              | Status   |   Unique IDs | List coverage   |
+|---------------------|----------|--------------|-----------------|
+| External Bug - Prod | PARTIAL  |            1 | 104/116         |
+| External Bug - UAT  | PARTIAL  |            1 | 104/116         |
