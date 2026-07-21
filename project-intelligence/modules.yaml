@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "modules": {
+    "projects": {
+      "capabilities": ["project onboarding", "project discovery", "project deletion", "project selection"],
+      "paths": ["backend/routes/projects.py", "backend/api_models.py", "backend/response_mappers.py", "backend/clickup_service.py", "frontend/src/components/ProjectSidebar.tsx", "frontend/src/context/ProjectsContext.tsx"]
+    },
+    "issues": {
+      "capabilities": ["issue listing", "issue filtering", "issue detail", "RCA/CA/PA presentation"],
+      "paths": ["backend/routes/issues.py", "backend/query_helpers.py", "backend/response_mappers.py", "frontend/src/pages/IssuesPage.tsx", "frontend/src/components/IssueCard.tsx", "frontend/src/components/IssueDetailDrawer.tsx", "frontend/src/components/IssueFiltersPanel.tsx", "frontend/src/hooks/useIssueFilters.ts"]
+    },
+    "ai_analysis": {
+      "capabilities": ["documentation scoring", "RCA CA PA analysis", "analysis jobs", "AI result presentation"],
+      "paths": ["agent", "backend/ai_database.py", "backend/source_database.py", "backend/repositories/ai_analysis_repository.py", "backend/repositories/issue_analysis_repository.py", "backend/workers", "backend/routes/ai.py", "frontend/src/api/ai.ts", "frontend/src/types/ai.ts", "frontend/src/components/ai", "frontend/src/styles/35-ai-analysis.css", "sql/migrations/005_source_ai_outbox.sql", "sql/ai"]
+    },
+    "metrics": {
+      "capabilities": ["period metrics", "portfolio metrics", "completion calculations"],
+      "paths": ["backend/routes/metrics.py", "backend/query_helpers.py", "backend/response_mappers.py", "frontend/src/pages/OverviewPage.tsx", "frontend/src/components/EnvironmentMetricCard.tsx", "frontend/src/hooks/usePeriodParams.ts"]
+    },
+    "sync": {
+      "capabilities": ["refresh orchestration", "sync status", "project synchronization"],
+      "paths": ["backend/routes/refresh.py", "backend/sync_service.py", "etl/CRD.py", "etl/config.py", "etl/runner.py", "etl/sync_store.py", "frontend/src/components/RefreshButton.tsx"]
+    },
+    "clickup_adapter": {
+      "capabilities": ["ClickUp API access", "scope discovery", "field discovery"],
+      "paths": ["backend/clickup_service.py", "etl/extraction.py", "etl/normalization.py"]
+    },
+    "persistence": {
+      "capabilities": ["PostgreSQL connectivity", "schema", "migrations", "issue persistence"],
+      "paths": ["backend/database.py", "backend/route_support.py", "backend/routes/projects.py", "backend/routes/metrics.py", "backend/routes/issues.py", "etl/discovery_store.py", "etl/issue_store.py", "etl/sync_store.py", "backend/current_schema.sql", "sql/migrations/004_multi_project.sql"]
+    },
+    "frontend_shared": {
+      "capabilities": ["application shell", "API client", "shared API types", "date formatting", "error handling"],
+      "paths": ["frontend/src/App.tsx", "frontend/src/components/AppShell.tsx", "frontend/src/api/client.ts", "frontend/src/api/crd.ts", "frontend/src/types/api.ts", "frontend/src/utils"]
+    },
+    "design_system": {
+      "capabilities": ["visual tokens", "badges", "loading states", "empty and error states"],
+      "paths": ["frontend/src/styles.css", "frontend/src/styles", "frontend/src/components/Badge.tsx", "frontend/src/components/LoadingStates.tsx", "frontend/src/components/ErrorState.tsx"]
+    }
+  }
+}

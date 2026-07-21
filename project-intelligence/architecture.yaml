@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "application": "Mission Control V4",
+  "layers": {
+    "frontend": {
+      "roots": ["frontend/src"],
+      "responsibilities": ["presentation", "client interaction", "URL filter state", "API consumption"],
+      "may_depend_on": ["frontend"],
+      "forbidden_imports": ["backend", "etl", "psycopg", "secrets_local"]
+    },
+    "backend_api": {
+      "roots": ["backend"],
+      "responsibilities": ["HTTP routing", "validation", "API contracts", "orchestration"],
+      "may_depend_on": ["backend_api", "agent"],
+      "forbidden_imports": ["frontend", "etl"]
+    },
+    "etl": {
+      "roots": ["etl"],
+      "responsibilities": ["ClickUp extraction", "normalization", "database synchronization"],
+      "may_depend_on": ["etl", "backend_api"],
+      "forbidden_imports": ["frontend"]
+    },
+    "agent": {
+      "roots": ["agent"],
+      "responsibilities": ["documentation scoring", "prompt construction", "validated Codex analysis"],
+      "may_depend_on": ["agent"],
+      "forbidden_imports": ["frontend", "backend", "etl", "psycopg"]
+    },
+    "database": {
+      "roots": ["sql"],
+      "responsibilities": ["schema", "migrations", "constraints", "indexes"],
+      "may_depend_on": ["database"],
+      "forbidden_imports": []
+    },
+    "tests": {
+      "roots": ["tests", "frontend/src"],
+      "file_patterns": ["test_*.py", "*.test.ts", "*.test.tsx"],
+      "responsibilities": ["unit tests", "contract tests", "regression tests"],
+      "may_depend_on": ["frontend", "backend_api", "etl", "agent", "database", "tests"],
+      "forbidden_imports": []
+    }
+  },
+  "boundaries": [
+    {"from": "frontend", "to": "database", "relationship": "IMPORTS", "allowed": false},
+    {"from": "frontend", "to": "etl", "relationship": "IMPORTS", "allowed": false},
+    {"from": "backend_api", "to": "frontend", "relationship": "IMPORTS", "allowed": false},
+    {"from": "etl", "to": "frontend", "relationship": "IMPORTS", "allowed": false}
+  ]
+}

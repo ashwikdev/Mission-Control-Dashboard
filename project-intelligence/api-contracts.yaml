@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "inventory_only",
+  "source": "backend/routes/",
+  "routes": [
+    {"method": "GET", "path": "/api/health", "capability": "shared", "response": "health object"},
+    {"method": "GET", "path": "/api/meta", "capability": "shared", "response": "MetaResponse"},
+    {"method": "GET", "path": "/api/projects", "capability": "projects", "response": "ProjectListResponse"},
+    {"method": "POST", "path": "/api/projects", "capability": "projects", "request": "CreateProjectRequest", "response": "ProjectCreateResponse"},
+    {"method": "GET", "path": "/api/projects/metrics", "capability": "metrics", "response": "PortfolioMetricsResponse"},
+    {"method": "GET", "path": "/api/projects/{project_id}", "capability": "projects", "response": "ProjectSummary with discovery"},
+    {"method": "DELETE", "path": "/api/projects/{project_id}", "capability": "projects", "response": "204 No Content"},
+    {"method": "GET", "path": "/api/metrics", "capability": "metrics", "response": "MetricsResponse"},
+    {"method": "GET", "path": "/api/issues", "capability": "issues", "response": "IssueListResponse"},
+    {"method": "GET", "path": "/api/issues/{task_id}", "capability": "issues", "response": "IssueDetailData"},
+    {"method": "GET", "path": "/api/projects/{project_id}/issues/{task_id}/ai", "capability": "ai_analysis", "response": "AIAnalysisResult"},
+    {"method": "POST", "path": "/api/projects/{project_id}/issues/{task_id}/ai-runs", "capability": "ai_analysis", "response": "202 AnalysisJob"},
+    {"method": "GET", "path": "/api/ai-runs/{run_id}", "capability": "ai_analysis", "response": "AnalysisRunStatus"},
+    {"method": "POST", "path": "/api/projects/{project_id}/refresh", "capability": "sync", "response": "RefreshStatus"},
+    {"method": "GET", "path": "/api/projects/{project_id}/refresh/status", "capability": "sync", "response": "RefreshStatus"},
+    {"method": "POST", "path": "/api/refresh", "capability": "sync", "response": "RefreshStatus", "legacy": true},
+    {"method": "GET", "path": "/api/refresh/status", "capability": "sync", "response": "RefreshStatus", "legacy": true}
+  ],
+  "known_contract_risks": [
+    "Backend responses are constructed as dictionaries rather than validated response models.",
+    "Frontend normalizes missing project, metric, location, parent, and subtask fields.",
+    "Python and TypeScript response types are maintained independently."
+  ]
+}

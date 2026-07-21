@@ -1,0 +1,25 @@
+# Local credentials and environment overrides
+secrets_local.py
+secrets.local
+.env
+frontend/.env
+
+# Python dependencies and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Runtime and migration artifacts
+snapshots/
+*.log
+*.tmp
+*.dump
+
+# Reproducible architecture output
+project-intelligence/generated/

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "status": "inventory_only",
+  "sources": ["backend/current_schema.sql", "sql/migrations/004_multi_project.sql", "sql/migrations/005_source_ai_outbox.sql", "sql/ai/001_ai_schema.sql"],
+  "tables": {
+    "projects": {"primary_key": ["project_id"], "owned_by": "projects"},
+    "project_lists": {"primary_key": ["project_id", "list_id"], "owned_by": "projects"},
+    "project_field_mappings": {"primary_key": ["id"], "owned_by": "clickup_adapter"},
+    "issues": {"primary_key": ["project_id", "task_id"], "owned_by": "issues"},
+    "issue_locations": {"primary_key": ["project_id", "task_id", "list_id"], "owned_by": "issues"},
+    "issue_snapshots": {"primary_key": ["id"], "owned_by": "sync"},
+    "sync_runs": {"primary_key": ["id"], "owned_by": "sync"},
+    "analysis_outbox": {"database": "source", "primary_key": ["id"], "owned_by": "ai_analysis"},
+    "analysis_jobs": {"database": "ai", "primary_key": ["id"], "owned_by": "ai_analysis"},
+    "analysis_runs": {"database": "ai", "primary_key": ["id"], "owned_by": "ai_analysis"},
+    "field_assessments": {"database": "ai", "primary_key": ["id"], "owned_by": "ai_analysis"},
+    "analysis_insights": {"database": "ai", "primary_key": ["run_id"], "owned_by": "ai_analysis"}
+  },
+  "relationships": [
+    {"from": "project_lists.project_id", "to": "projects.project_id", "on_delete": "CASCADE"},
+    {"from": "project_field_mappings.(project_id,list_id)", "to": "project_lists.(project_id,list_id)", "on_delete": "CASCADE"},
+    {"from": "issues.project_id", "to": "projects.project_id", "on_delete": "CASCADE"},
+    {"from": "issue_locations.(project_id,task_id)", "to": "issues.(project_id,task_id)", "on_delete": "CASCADE"},
+    {"from": "issue_snapshots.(project_id,task_id)", "to": "issues.(project_id,task_id)", "on_delete": "CASCADE"},
+    {"from": "sync_runs.project_id", "to": "projects.project_id", "on_delete": "CASCADE"},
+    {"from": "issue_snapshots.(project_id,sync_run_id)", "to": "sync_runs.(project_id,id)", "on_delete": "CASCADE"},
+    {"from": "analysis_outbox.(project_id,task_id)", "to": "issues.(project_id,task_id)", "on_delete": "CASCADE"},
+    {"from": "analysis_runs.job_id", "to": "analysis_jobs.id", "on_delete": "CASCADE", "database": "ai"},
+    {"from": "field_assessments.run_id", "to": "analysis_runs.id", "on_delete": "CASCADE", "database": "ai"},
+    {"from": "analysis_insights.run_id", "to": "analysis_runs.id", "on_delete": "CASCADE", "database": "ai"}
+  ],
+  "cross_database_cleanup": [
+    {"on": "DELETE /api/projects/{project_id}", "action": "delete matching analysis_jobs before deleting the source project", "cascade": "analysis_runs, field_assessments, analysis_insights"}
+  ],
+  "warning": "backend/current_schema.sql predates the multi-project migration; migrations are required to reconstruct V4."
+}

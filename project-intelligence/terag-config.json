@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "extensions": [".py", ".ts", ".tsx", ".css", ".sql", ".md", ".yaml", ".json", ".sh", ".html"],
+  "excluded_directories": [".git", ".venv", "node_modules", "dist", "generated", "snapshots", "__pycache__", "customer-defect-agent (Copy)"],
+  "excluded_files": ["secrets_local.py", "secrets.local", "package-lock.json"],
+  "max_file_bytes": 500000,
+  "max_chunk_lines": 120,
+  "overlap_lines": 12,
+  "aliases": {
+    "ui": ["frontend", "component", "style", "css", "layout", "visual"],
+    "ornamental": ["style", "css", "theme", "layout", "visual", "design"],
+    "backend": ["api", "route", "fastapi", "server"],
+    "database": ["postgresql", "sql", "persistence", "repository"],
+    "sync": ["refresh", "etl", "clickup", "synchronization"],
+    "filter": ["query", "search", "condition", "issues"],
+    "restyle": ["style", "css", "layout", "visual", "design"],
+    "sidebar": ["navigation", "component", "layout"],
+    "metric": ["metrics", "completion", "portfolio", "overview"],
+    "issue": ["defect", "bug", "rca", "ca", "pa"],
+    "contract": ["schema", "response", "request", "type", "api"]
+  }
+}
