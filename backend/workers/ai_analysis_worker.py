@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from agent import analyze_issue
+from agent.providers.codex_cli_provider import CodexProviderError
 
 from ..ai_database import get_ai_connection
 from ..repositories.ai_analysis_repository import save_completed_result
@@ -49,13 +50,21 @@ def process_once() -> bool:
             save_completed_result(connection, dict(job), context, result)
             connection.commit()
     except Exception as error:
-        code = str(error) if str(error) in {"AI_CONTEXT_INCOMPLETE", "AI_SOURCE_CHANGED"} else "AI_PROVIDER_UNAVAILABLE"
+        if str(error) in {"AI_CONTEXT_INCOMPLETE", "AI_SOURCE_CHANGED"}:
+            code = str(error)
+            error_message = str(error)
+        elif isinstance(error, CodexProviderError):
+            code = error.code
+            error_message = str(error)[:2000]
+        else:
+            code = "AI_PROVIDER_UNAVAILABLE"
+            error_message = "Analysis failed. Check worker logs."
         logger.exception("Analysis job %s failed", job["id"])
         with get_ai_connection() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
                     "UPDATE analysis_jobs SET status = 'failed', completed_at = NOW(), error_code = %s, error_message = %s WHERE id = %s",
-                    (code, "Analysis failed. Check worker logs.", job["id"]),
+                    (code, error_message, job["id"]),
                 )
             connection.commit()
     return True

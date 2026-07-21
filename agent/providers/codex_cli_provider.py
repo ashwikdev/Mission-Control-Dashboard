@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,8 +16,42 @@ from ..contracts import IssueAnalysisContext, IssueAnalysisResult
 from ..scoring.quality_scoring import DeterministicFieldScore
 
 
+logger = logging.getLogger("crd_ai.codex")
+_MAX_DIAGNOSTIC_LENGTH = 4000
+
+
 class CodexProviderError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, code: str = "CODEX_PROVIDER_ERROR") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _diagnostic_excerpt(value: str | None) -> str:
+    """Return a bounded, single-line, token-redacted CLI diagnostic."""
+    if not value:
+        return "No diagnostic output was returned by the Codex CLI."
+    cleaned = re.sub(r"\x1b\[[0-9;]*m", "", value)
+    cleaned = re.sub(r"\bsk-[A-Za-z0-9_-]+\b", "sk-***", cleaned)
+    cleaned = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*", "Bearer ***", cleaned)
+    cleaned = " ".join(cleaned.split())
+    if len(cleaned) > _MAX_DIAGNOSTIC_LENGTH:
+        cleaned = f"...{cleaned[-_MAX_DIAGNOSTIC_LENGTH:]}"
+    return cleaned
+
+
+def _failure_code(detail: str) -> str:
+    normalized = detail.lower()
+    if any(token in normalized for token in ("not logged in", "authentication", "unauthorized", "401")):
+        return "CODEX_AUTH_REQUIRED"
+    if any(token in normalized for token in ("unknown argument", "unexpected argument", "unrecognized option")):
+        return "CODEX_CLI_INCOMPATIBLE"
+    if any(token in normalized for token in ("output schema", "response_format", "invalid schema")):
+        return "CODEX_SCHEMA_REJECTED"
+    if any(token in normalized for token in ("rate limit", "too many requests", "429")):
+        return "CODEX_RATE_LIMITED"
+    if any(token in normalized for token in ("connection", "dns", "network", "timed out", "timeout")):
+        return "CODEX_NETWORK_ERROR"
+    return "CODEX_EXEC_FAILED"
 
 
 def _resolve_executable(command: str) -> str | None:
@@ -65,7 +101,10 @@ def analyze_with_codex(
 ) -> IssueAnalysisResult:
     executable = _resolve_executable(settings.codex_command)
     if executable is None:
-        raise CodexProviderError("The configured Codex CLI executable is unavailable.")
+        raise CodexProviderError(
+            "The configured Codex CLI executable is unavailable.",
+            code="CODEX_EXECUTABLE_NOT_FOUND",
+        )
     schema = IssueAnalysisResult.model_json_schema()
     with tempfile.TemporaryDirectory(prefix="mission_control_ai_") as directory:
         temporary = Path(directory)
@@ -89,12 +128,41 @@ def analyze_with_codex(
                 timeout=settings.timeout_seconds,
                 check=False,
             )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            raise CodexProviderError("Codex analysis could not be completed.") from error
+        except subprocess.TimeoutExpired as error:
+            raise CodexProviderError(
+                f"Codex CLI timed out after {settings.timeout_seconds} seconds.",
+                code="CODEX_TIMEOUT",
+            ) from error
+        except OSError as error:
+            raise CodexProviderError(
+                f"Codex CLI could not be started: {error}",
+                code="CODEX_START_FAILED",
+            ) from error
         if completed.returncode != 0:
-            raise CodexProviderError("Codex analysis failed; inspect worker logs.")
+            detail = _diagnostic_excerpt(completed.stderr or completed.stdout)
+            code = _failure_code(detail)
+            logger.error(
+                "Codex CLI failed executable=%s returncode=%s code=%s detail=%s",
+                executable,
+                completed.returncode,
+                code,
+                detail,
+            )
+            raise CodexProviderError(
+                f"Codex CLI exited with status {completed.returncode}: {detail}",
+                code=code,
+            )
         raw = output_path.read_text(encoding="utf-8") if output_path.is_file() else completed.stdout
+        if not raw or not raw.strip():
+            detail = _diagnostic_excerpt(completed.stderr)
+            raise CodexProviderError(
+                f"Codex CLI completed without a structured result: {detail}",
+                code="CODEX_EMPTY_RESULT",
+            )
     try:
         return IssueAnalysisResult.model_validate_json(raw.strip())
     except (ValueError, json.JSONDecodeError) as error:
-        raise CodexProviderError("Codex returned an invalid structured result.") from error
+        raise CodexProviderError(
+            "Codex returned an invalid structured result.",
+            code="CODEX_INVALID_RESULT",
+        ) from error
